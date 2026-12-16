@@ -147,10 +147,12 @@ func NewSpring(deltaTime, angularFrequency, dampingRatio float64) (s Spring) {
 	if dampingRatio > 1.0+epsilon {
 		// Over-damped.
 		var (
-			za = -angularFrequency * dampingRatio
-			zb = angularFrequency * math.Sqrt(dampingRatio*dampingRatio-1.0)
-			z1 = za - zb
-			z2 = za + zb
+			dampingRoot = math.Sqrt(dampingRatio*dampingRatio - 1.0)
+			fastFactor  = dampingRatio + dampingRoot
+			zb          = angularFrequency * dampingRoot
+			z1          = -angularFrequency * fastFactor
+			// Go adaptation: use the product of the roots to avoid cancellation.
+			z2 = -angularFrequency / fastFactor
 
 			e1 = math.Exp(z1 * deltaTime)
 			e2 = math.Exp(z2 * deltaTime)
